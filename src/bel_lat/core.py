@@ -1,3 +1,6 @@
+_APOSTROPHES = ("’", "‘", "'", "ʼ")
+_SEPARATORS = ("ь", *_APOSTROPHES)
+
 _BASE_REPLACEMENTS = (
     ("а", ["a"]),
     ("б", ["b"]),
@@ -32,10 +35,7 @@ _BASE_REPLACEMENTS = (
     ("э", ["e"]),
     ("ю", ["iu", "ju", "u"]),
     ("я", ["ia", "ja", "a"]),
-    ("’", "_omitted"),
-    ("‘", "_omitted"),
-    ("'", "_omitted"),
-    ("ʼ", "_omitted"),
+    *((apostrophe, "_omitted") for apostrophe in _APOSTROPHES),
 )
 
 _SPECIAL_CASES = {"е", "ё", "ж", "з", "л", "н", "с", "ў", "ц", "ч", "ш", "ю", "я"}
@@ -125,7 +125,7 @@ def _process_special_case(char, next_char, prev_char, style, replacement):
             else:
                 index = 1
     elif lower in ("е", "ё", "ю", "я"):
-        if prev_lower in ("а", "і", "о", "у", "ы", "ў", "э", "ь", "’", "‘", "ʼ") or not prev_char.isalpha():
+        if prev_lower in ("а", "і", "о", "у", "ы", "ў", "э", *_SEPARATORS) or not prev_char.isalpha():
             index = 1
         elif prev_lower == "л" and style == "lacinka":
             index = 2
@@ -162,10 +162,17 @@ def translate(text, style="lacinka", custom_replacements=None):
     if not isinstance(text, str):
         raise TypeError("Needs a string")
 
-    custom_replacements = custom_replacements or []
+    custom_replacements = dict(custom_replacements or ())
 
     replacements = dict(_BASE_REPLACEMENTS)
     replacements.update(custom_replacements)
+
+    iotated_i_predecessors = ()
+    if "і" not in custom_replacements:
+        if style == "lacinka":
+            iotated_i_predecessors = ("ў", *_SEPARATORS)
+        elif style in ("geo-2000", "geo-2023"):
+            iotated_i_predecessors = _SEPARATORS
 
     source_words = text.split(" ")
     caps_context = _caps_context(source_words)
@@ -179,7 +186,8 @@ def translate(text, style="lacinka", custom_replacements=None):
         result_for_word = []
 
         for i, char in enumerate(word):
-            replacement = replacements.get(char.lower())
+            lower = char.lower()
+            replacement = replacements.get(lower)
 
             if not replacement:
                 result_for_word.append(char)
@@ -188,7 +196,10 @@ def translate(text, style="lacinka", custom_replacements=None):
             next_char = word[i + 1] if i + 1 < len(word) else ""
             prev_char = word[i - 1] if i > 0 else ""
 
-            value = _process_char(char, next_char, prev_char, style, replacement)
+            if lower == "і" and prev_char.lower() in iotated_i_predecessors:
+                value = "ji"
+            else:
+                value = _process_char(char, next_char, prev_char, style, replacement)
             result_for_word.append(_apply_case(value, word, i, caps_context[w]))
 
         words.append("".join(result_for_word))
