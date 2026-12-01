@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.0.2 - 2026-12-01
+
+### Fixed
+
+- `і` renders as `ji` after an apostrophe or a separating soft sign in all styles (`сям'і` → `siamji`). In `lacinka`, it also renders as `ji` after `ў` (`салаўі` → `sałaŭji`).
+
 ## v3.0.1 - 2026-10-29
 
 ### Changed
