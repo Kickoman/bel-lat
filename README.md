@@ -41,6 +41,11 @@ translate('Шчучыншчына', style='geo-2000')  # Ščučynščyna
 translate('Шчучыншчына', style='geo-2023')  # Shchuchynshchyna
 ```
 
+All three styles use `ji` for `і` after an apostrophe or a separating soft sign
+(`сям'і` → `siamji`). This is a bel-lat extension in the geographical styles.
+After `ў`, only `lacinka` uses `ji` (`салаўі` → `sałaŭji`). Custom replacements
+for `і` take precedence.
+
 ### Basic replacements
 
 The library allows you to specify your own replacement symbols.

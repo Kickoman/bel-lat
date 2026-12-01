@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from service.main import app
@@ -23,6 +24,22 @@ def test_translate_geo_2023_style():
     )
     assert response.status_code == 200
     assert response.json() == {"result": "Shchuchynshchyna"}
+
+
+@pytest.mark.parametrize(
+    "style, expected",
+    [
+        ("lacinka", "sałaŭji, siamji"),
+        ("geo-2000", "salaŭi, siamji"),
+        ("geo-2023", "salawi, siamji"),
+    ],
+)
+def test_translate_i_after_short_u_and_apostrophe(style, expected):
+    response = client.post(
+        "/translate", json={"text": "салаўі, сям'і", "style": style}
+    )
+    assert response.status_code == 200
+    assert response.json() == {"result": expected}
 
 
 def test_translate_custom_replacements():

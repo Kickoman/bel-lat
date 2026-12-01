@@ -11,6 +11,46 @@ def test_smoke():
     assert translate("Шчучыншчына", style="geo-2023") == "Shchuchynshchyna"
 
 
+class TestIotationOfI:
+    @pytest.mark.parametrize(
+        "style, after_short_u, after_soft_sign",
+        [
+            ("lacinka", "sałaŭji", "Avińji"),
+            ("geo-2000", "salaŭi", "Avińji"),
+            ("geo-2023", "salawi", "Avinji"),
+        ],
+    )
+    def test_after_short_u_and_soft_sign(self, style, after_short_u, after_soft_sign):
+        assert translate("салаўі", style=style) == after_short_u
+        assert translate("Авіньі", style=style) == after_soft_sign
+
+    @pytest.mark.parametrize("style", ["lacinka", "geo-2000", "geo-2023"])
+    @pytest.mark.parametrize("apostrophe", ["'", "’", "‘", "ʼ"])
+    def test_after_apostrophe(self, style, apostrophe):
+        assert translate(f"сям{apostrophe}і", style=style) == "siamji"
+
+    def test_casing(self):
+        assert translate("САЛАЎІ!") == "SAŁAŬJI!"
+        assert translate("салаўІ") == "sałaŭJi"
+        assert translate("СЯМ’І", style="geo-2000") == "SIAMJI"
+
+    @pytest.mark.parametrize("style", ["lacinka", "geo-2000", "geo-2023"])
+    def test_other_positions(self, style):
+        assert translate("краіна, Іван, сямі", style=style) == "kraina, Ivan, siami"
+
+    @pytest.mark.parametrize(
+        "style, expected",
+        [("lacinka", "siamx"), ("geo-2000", "siamx"), ("geo-2023", "siamy")],
+    )
+    def test_custom_replacement_takes_priority(self, style, expected):
+        assert translate(
+            "сям’і", style=style, custom_replacements=[("і", ["x", "y"])]
+        ) == expected
+
+    def test_custom_omission_takes_priority(self):
+        assert translate("салаўі", custom_replacements=[("і", "_omitted")]) == "sałaŭ"
+
+
 class TestLetters:
     def test_lowercase(self):
         assert translate("а") == "a"
