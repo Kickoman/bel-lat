@@ -42,6 +42,22 @@ def test_translate_i_after_short_u_and_apostrophe(style, expected):
     assert response.json() == {"result": expected}
 
 
+@pytest.mark.parametrize(
+    "style, expected",
+    [
+        ("lacinka", "Jaje maluje Hanna"),
+        ("geo-2000", "Jaje maliuje Hanna"),
+        ("geo-2023", "Jaje maliuje Ganna"),
+    ],
+)
+def test_translate_consecutive_iotated_vowels(style, expected):
+    response = client.post(
+        "/translate", json={"text": "Яе малюе Ганна", "style": style}
+    )
+    assert response.status_code == 200
+    assert response.json() == {"result": expected}
+
+
 def test_translate_custom_replacements():
     response = client.post(
         "/translate",

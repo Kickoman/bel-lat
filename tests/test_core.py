@@ -182,6 +182,23 @@ class TestEJoJuJaRenderWithJ:
         assert translate("ыя") == "yja"
         assert translate("эя") == "eja"
 
+    @pytest.mark.parametrize("style", ["lacinka", "geo-2000", "geo-2023"])
+    @pytest.mark.parametrize(
+        "text, expected",
+        [
+            ("ее её ею ея", "jeje jejo jeju jeja"),
+            ("ёе ёё ёю ёя", "joje jojo joju joja"),
+            ("юе юё юю юя", "juje jujo juju juja"),
+            ("яе яё яю яя", "jaje jajo jaju jaja"),
+        ],
+    )
+    def test_after_iotated_vowels(self, style, text, expected):
+        assert translate(text, style=style) == expected
+
+    def test_consecutive_iotated_vowels_in_words(self):
+        assert translate("яе надзея, сіняя, ёю") == "jaje nadzieja, siniaja, joju"
+        assert translate("ЯЕ НАДЗЕЯ!") == "JAJE NADZIEJA!"
+
     def test_after_vowels_uppercase(self):
         assert translate("аЕ") == "aJe"
         assert translate("іЕ") == "iJe"
