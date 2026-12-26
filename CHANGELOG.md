@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.1.0 - 2026-12-26
+
+### Added
+
+- Localised transliteration history with verified examples via `GET /changelog` (Belarusian, Russian and English).
+- Optional `POST /feedback` for error reports and general comments. A persistent SQLite outbox retries delivery for up to seven days. The translation API remains available without the feedback service.
+
 ## v3.0.3 - 2026-12-26
 
 ### Fixed

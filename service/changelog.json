@@ -1,0 +1,102 @@
+[
+  {
+    "version": "3.0.3",
+    "date": "2026-12-26",
+    "be": {
+      "title": "выправілі ётаванне",
+      "description": "калі дзве літары з шэрагу е, ё, ю, я стаяць побач, другую пішам з j ва ўсіх трох стылях."
+    },
+    "ru": {
+      "title": "исправили йотирование",
+      "description": "когда две буквы из ряда е, ё, ю, я стоят рядом, вторую пишем с j во всех трёх стилях."
+    },
+    "en": {
+      "title": "fixed consecutive iotated vowels",
+      "description": "when two of the letters е, ё, ю, я appear together, the second now starts with j in all three styles."
+    },
+    "examples": [
+      {"source": "яе", "before": "jaie", "after": "jaje", "style": "all"},
+      {"source": "надзея", "before": "nadzieia", "after": "nadzieja", "style": "all"},
+      {"source": "сіняя", "before": "siniaia", "after": "siniaja", "style": "all"}
+    ]
+  },
+  {
+    "version": "3.0.2",
+    "date": "2026-12-01",
+    "be": {
+      "title": "удакладнілі перадачу літары і",
+      "description": "пасля апострафа і раздзяляльнага мяккага знака літару і перадаём як ji. у класічнай лацінцы гэтае правіла дзейнічае і пасля ў."
+    },
+    "ru": {
+      "title": "уточнили передачу буквы і",
+      "description": "после апострофа и разделительного мягкого знака передаём і как ji. в классической лацинке это правило действует и после ў."
+    },
+    "en": {
+      "title": "refined the spelling of і",
+      "description": "і becomes ji after an apostrophe or a separating soft sign. in classic łacinka this also applies after ў."
+    },
+    "examples": [
+      {"source": "сям’і", "before": "siami", "after": "siamji", "style": "all"},
+      {"source": "салаўі", "before": "sałaŭi", "after": "sałaŭji", "style": "lacinka"}
+    ]
+  },
+  {
+    "version": "3.0.1",
+    "date": "2026-10-29",
+    "be": {
+      "title": "выправілі апострафы і ётаванне пасля знакаў прыпынку",
+      "description": "канвертар распазнае розныя варыянты апострафа. пасля знакаў прыпынку літары е, ё, ю, я пішам з j, як у пачатку слова."
+    },
+    "ru": {
+      "title": "исправили обработку апострофов и йотирование после знаков препинания",
+      "description": "конвертер распознаёт разные варианты апострофа. после знаков препинания е, ё, ю, я пишем с j, как в начале слова."
+    },
+    "en": {
+      "title": "fixed apostrophes and vowels after punctuation",
+      "description": "the converter recognises several forms of the apostrophe. after punctuation, е, ё, ю, я start with j just as they do at the start of a word."
+    },
+    "examples": [
+      {"source": "сям'я", "before": "siam'ia", "after": "siamja", "style": "all"},
+      {"source": "«ёлка»", "before": "«iołka»", "after": "«jołka»", "style": "lacinka"}
+    ]
+  },
+  {
+    "version": "2.0.1",
+    "date": "2023-05-04",
+    "be": {
+      "title": "удакладнілі перадачу мяккага л",
+      "description": "у класічнай лацінцы пасля мяккага л пішам e, o, u, a без дадатковага i. перад і пішацца l."
+    },
+    "ru": {
+      "title": "уточнили передачу мягкого л",
+      "description": "в классической лацинке после мягкого л пишем e, o, u, a без дополнительного i. перед і пишем l."
+    },
+    "en": {
+      "title": "refined the spelling of soft л",
+      "description": "in classic łacinka, soft л now takes e, o, u, a without an extra i. before і we write l."
+    },
+    "examples": [
+      {"source": "лес", "before": "lies", "after": "les", "style": "lacinka"},
+      {"source": "ліпа", "before": "łipa", "after": "lipa", "style": "lacinka"}
+    ]
+  },
+  {
+    "version": "2.0.0",
+    "date": "2023-04-05",
+    "be": {
+      "title": "дадалі стыль geo-2023",
+      "description": "цяпер можна выбраць правілы 2023 года для геаграфічных назваў. напрыклад, ш перадаецца як sh, а ч — як ch."
+    },
+    "ru": {
+      "title": "добавили стиль geo-2023",
+      "description": "теперь можно выбрать правила 2023 года для географических названий. например, ш передаётся как sh, а ч — как ch."
+    },
+    "en": {
+      "title": "added the geo-2023 style",
+      "description": "you can now use the 2023 rules for place names. for example, ш becomes sh and ч becomes ch."
+    },
+    "examples": [
+      {"source": "Шчучыншчына", "before": null, "after": "Shchuchynshchyna", "style": "geo-2023"}
+    ]
+  }
+]

@@ -125,7 +125,8 @@ def setup_logging(service: str = "bel-lat", level: str | None = None) -> None:
 
 
 def get_logger(stream: str = "internal", **bound: Any):
-    return structlog.get_logger().bind(stream=stream, **bound)
+    # Bind on first use, after setup_logging has configured the JSON renderer.
+    return structlog.get_logger(stream=stream, **bound)
 
 
 def new_trace(trace_id: str | None = None) -> str:

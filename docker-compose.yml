@@ -10,6 +10,12 @@ services:
       SERVICE_NAME: bel-lat
       LOG_LEVEL: ${LOG_LEVEL:-info}
       ROOT_PATH: ${ROOT_PATH:-}
+      FEEDBACK_DB: /data/feedback.sqlite3
+      FEEDBACK_BOT_TOKEN: ${FEEDBACK_BOT_TOKEN:-}
+      FEEDBACK_CHAT_ID: ${FEEDBACK_CHAT_ID:-}
+      FEEDBACK_TRUST_PROXY: ${FEEDBACK_TRUST_PROXY:-0}
+    volumes:
+      - feedback:/data
     labels:
       # Picked up by the log collector; without it the container is ignored.
       logging: "true"
@@ -26,3 +32,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+
+volumes:
+  feedback:

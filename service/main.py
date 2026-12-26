@@ -1,27 +1,24 @@
-from enum import Enum
-
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 import bel_lat
 
+from service import feedback, history
+from service.feedback import Style
 from service.logging_setup import RequestLogMiddleware, get_logger, setup_logging
 
 setup_logging()
 log = get_logger(stream="internal")
 
 app = FastAPI(
+    lifespan=feedback.lifespan,
     title="bel-lat",
     version=bel_lat.__version__,
     description="Convert cyrillic Belarusian characters to Latin characters using transliteration.",
 )
 app.add_middleware(RequestLogMiddleware)
-
-
-class Style(str, Enum):
-    lacinka = "lacinka"
-    geo_2000 = "geo-2000"
-    geo_2023 = "geo-2023"
+app.include_router(history.router)
+app.include_router(feedback.router)
 
 
 class TranslateRequest(BaseModel):

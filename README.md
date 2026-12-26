@@ -84,6 +84,8 @@ uvicorn service.main:app --reload
 ### Endpoints
 
 - `POST /translate` — convert text.
+- `GET /changelog?lang=be` — public changes to transliteration rules. Also supports `ru` and `en`.
+- `POST /feedback` — submit a correction or a general note (optional server configuration below).
 - `GET /health` — health check.
 - `GET /` — basic service info.
 - `GET /docs` — interactive Swagger UI (auto-generated).
@@ -109,6 +111,26 @@ curl -X POST http://localhost:8000/translate \
 curl http://localhost:8000/health
 # {"status":"ok"}
 ```
+
+### Maintaining the public history
+
+For changes affecting transliteration, prepend an entry to `service/changelog.json` alongside the technical changelog. Supply the date, version, title and explanation in all three languages, plus verified examples. Use `before: null` for a new style. The first example appears on the converter. Technical releases do not need a public entry.
+
+### Optional feedback delivery
+
+Configure `FEEDBACK_BOT_TOKEN` and `FEEDBACK_CHAT_ID` in the server environment, or in a private, untracked Compose `.env`. The chat must already be reachable by the bot. Only enable `FEEDBACK_TRUST_PROXY=1` behind a proxy that overwrites X-Real-IP and when direct access to the application port is restricted. Defaults leave this off. Without credentials, new feedback returns 503. Conversion and history still work.
+
+`POST /feedback` accepts JSON. Generate a fresh UUID v4 for each submission. Reuse it for retries of the same draft. The response is 202 once the message is queued. A repeat within seven days is acknowledged without inserting another message. At most five submissions per IP are accepted in ten minutes (429 with Retry-After).
+
+```json
+{"type":"error","submission_id":"ae83f75f-61a7-45f4-9092-bd405d78c9e6","language":"be","style":"lacinka","source":"яе","result":"jaie","expected":"jaje"}
+```
+
+For `type: "feedback"` use a required `message` instead of the style and example fields. An error report may include a `comment`. Both kinds accept an optional `contact`. Example fields allow 500 characters each, messages and comments 1500, contact 150.
+
+Compose keeps `FEEDBACK_DB` in the named volume `feedback`. Keep the volume across updates. A background worker sends plain text with link previews disabled, retries failures with backoff and removes delivered messages. Delivery is at least once if Telegram accepts a message but the acknowledgement is lost. Message IDs let recipients recognise a retry. Undelivered messages expire after seven days. The queue retains only a loss count after expiry. Anonymous receipt IDs are kept for seven days, with quota keys cleared after ten minutes. Do not copy the volume into long-lived backups.
+
+Monitor JSON events `feedback_accepted`, `feedback_delivered`, `feedback_failed`, `feedback_expired` and `feedback_queue`. The last is a one-minute snapshot including pending count, oldest age in seconds, number due for deletion within 24 hours (`urgent`), first deletion time (`expires_at`, Unix seconds) and cumulative losses. Alert on the latest `urgent > 0`. Do not log request bodies, bot URLs or contacts.
 
 ## Docker
 
