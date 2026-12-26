@@ -93,7 +93,9 @@ def setup_logging(service: str = "bel-lat", level: str | None = None) -> None:
             structlog.processors.JSONRenderer(ensure_ascii=False),
         ],
         wrapper_class=structlog.make_filtering_bound_logger(getattr(logging, level)),
-        logger_factory=structlog.PrintLoggerFactory(file=sys.stdout),
+        # Write JSON and its newline together. Uvicorn may be writing to the
+        # same stream while the outbox worker reports its queue status.
+        logger_factory=structlog.WriteLoggerFactory(file=sys.stdout),
         cache_logger_on_first_use=True,
     )
 

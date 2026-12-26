@@ -56,3 +56,23 @@ def test_user_agent_is_cut(client, lines):
     client.get("/translate/classic", headers={"user-agent": "x" * 1000})
     [event] = requests_logged(lines)
     assert event["user_agent"] == "x" * LOGGED_TEXT
+
+
+def test_worker_event_and_newline_are_one_write(monkeypatch):
+    from service.logging_setup import get_logger
+
+    writes = []
+
+    class Recorder(io.StringIO):
+        def write(self, text):
+            writes.append(text)
+            return super().write(text)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", Recorder())
+        setup_logging()
+        get_logger().info("feedback_queue", pending=0)
+    setup_logging()
+    assert len(writes) == 1
+    assert writes[0].endswith("\n")
+    assert json.loads(writes[0])["event"] == "feedback_queue"
