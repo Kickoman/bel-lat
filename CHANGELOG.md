@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.0.3 - 2026-12-26
+
+### Fixed
+
+- In all three styles, `е`, `ё`, `ю` and `я` now render with `j` after another of these vowels (`яе` → `jaje`, `надзея` → `nadzieja`, `сіняя` → `siniaja`, `ёю` → `joju`).
+
 ## v3.0.2 - 2026-12-01
 
 ### Fixed
