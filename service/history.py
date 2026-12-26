@@ -7,6 +7,8 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from bel_lat import Orthography
+
 Language = Literal["be", "ru", "en"]
 HISTORY = Path(__file__).with_name("changelog.json")
 router = APIRouter()
@@ -16,7 +18,7 @@ class Example(BaseModel):
     source: str
     before: str | None
     after: str
-    style: Literal["all", "lacinka", "geo-2000", "geo-2023"]
+    style: Literal["all", "lacinka", "geo-2000", "geo-2023"] | Orthography
 
 
 class Change(BaseModel):

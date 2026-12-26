@@ -4,10 +4,11 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bel-lat"
-version = "3.1.0"
-description = "Convert cyrillic Belarusian characters to Latin characters using transliteration. Can transliterate in accordance with the \"Instruction on transliteration of geographical names\" or in accordance with the rules of the Belarusian Latin alphabet (Łacinka)."
+version = "3.2.0"
+description = "Belarusian transliteration and conversion between official and classical Cyrillic spelling."
 readme = "README.md"
-license = "MIT"
+license = "MIT AND CC-BY-SA-4.0"
+license-files = ["LICENSE", "src/bel_lat/_pravapis/LICENSE", "src/bel_lat/_pravapis/data/LICENSE"]
 requires-python = ">=3.10"
 authors = [
   { name = "Alex Bondarev", email = "skip405@gmail.com" },
@@ -31,11 +32,16 @@ keywords = [
 ]
 classifiers = [
   "Programming Language :: Python :: 3",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
 ]
 
 [project.optional-dependencies]
+orthography = [
+  "regex>=2024.5.15; python_version >= '3.12'",
+  "marisa-trie>=1.2; python_version >= '3.12'",
+  "pydantic>=2.7,<3; python_version >= '3.12'",
+  "PyYAML>=6; python_version >= '3.12'",
+]
 service = [
   "fastapi>=0.110,<1",
   "starlette<2",

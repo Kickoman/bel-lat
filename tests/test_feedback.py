@@ -178,3 +178,24 @@ def test_provider_retry_and_plain_message(monkeypatch):
     send = outbox.telegram_sender("foo", "id")
     assert send("<test>") == 480
     assert send("<test>") is None
+
+
+@pytest.mark.parametrize("style,names,label", [
+    ("narkamauka", False, "не"), ("taraskievica", True, "так"),
+])
+def test_orthography_report(client, queue, style, names, label):
+    item = report(style=style, proper_names=names, source="снег", result="сьнег")
+    assert client.post("/feedback", json=item).status_code == 202
+    with queue.transaction() as db:
+        body, = db.execute("SELECT body FROM pending").fetchone()
+    assert f"Правапіс: {style}" in body
+    assert f"Слоўнік імёнаў і назваў: {label}" in body
+    assert "снег" in body and "сьнег" in body
+
+
+@pytest.mark.parametrize("item", [
+    report(style="narkamauka"), report(style="taraskievica", proper_names=1),
+    report(proper_names=False), report(proper_names=None), note(proper_names=False),
+])
+def test_inconsistent_orthography_report(client, item):
+    assert client.post("/feedback", json=item).status_code == 422

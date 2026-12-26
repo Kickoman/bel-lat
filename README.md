@@ -2,7 +2,7 @@
 
 Convert cyrillic Belarusian characters to Latin characters using transliteration. Can transliterate in accordance with the ["Instruction on transliteration of geographical names"](https://en.wikipedia.org/wiki/Instruction_on_transliteration_of_Belarusian_geographical_names_with_letters_of_Latin_script) (2000 and 2023) or in accordance with the rules of the [Belarusian Latin alphabet (Łacinka)](https://en.wikipedia.org/wiki/Belarusian_Latin_alphabet).
 
-This is a Python library plus a small HTTP API service exposing the same conversion. The project was originally an npm package (`@skip405/bel-lat`); see [CHANGELOG.md](CHANGELOG.md) for the rewrite notes.
+The Python library and HTTP API also convert between official and classical Belarusian spelling in Cyrillic. The project was originally an npm package (`@skip405/bel-lat`); see [CHANGELOG.md](CHANGELOG.md) for the rewrite notes.
 
 ## Library
 
@@ -46,6 +46,31 @@ All three styles use `ji` for `і` after an apostrophe or a separating soft sign
 After `ў`, only `lacinka` uses `ji` (`салаўі` → `sałaŭji`). Custom replacements
 for `і` take precedence.
 
+### Cyrillic spelling
+
+Transliteration works on Python 3.10+ without additional dependencies. Install the optional spelling dependencies on Python 3.12+ from a checkout or from a built wheel.
+
+```shell
+python -m pip install -e '.[orthography]'
+```
+
+```python
+from bel_lat import convert_orthography
+
+result = convert_orthography("Снег у Мінску.", to="taraskievica")
+assert result.text == "Сьнег у Мінску."
+change = result.changes[0]
+assert result.text[change.start:change.end] == change.target == "Сьнег"
+assert change.source == "Снег"
+
+assert convert_orthography("Мінск", to="taraskievica", proper_names=True).text == "Менск"
+assert convert_orthography("плян сыстэмы", to="narkamauka").text == "план сістэмы"
+```
+
+Choose the target explicitly. `taraskievica` means classical spelling and `narkamauka` means official spelling. The optional dictionary changes names such as Мінск ↔ Менск and Германія ↔ Нямеччына, including some inflected forms. Ordinary spelling rules apply in both settings. Review the output. Some decisions depend on context and a round trip can lose information.
+
+The engine runs locally. The first spelling request loads bundled rules and dictionaries. A missing dependency, unsupported Python version or unavailable data raises `bel_lat.OrthographyUnavailable`. See [engine maintenance and accuracy](docs/orthography.md).
+
 ### Basic replacements
 
 The library allows you to specify your own replacement symbols.
@@ -77,14 +102,15 @@ A small FastAPI service exposes the same conversion over HTTP.
 ### Running locally
 
 ```
-pip install -e ".[service]"
+pip install -e ".[service,orthography]"
 uvicorn service.main:app --reload
 ```
 
 ### Endpoints
 
-- `POST /translate` — convert text.
-- `GET /changelog?lang=be` — public changes to transliteration rules. Also supports `ru` and `en`.
+- `POST /translate` — transliterate using one of the three existing styles.
+- `POST /orthography` — convert up to 50,000 Unicode code points. Required fields are `text` and `to`. The optional boolean `proper_names` defaults to false. Invalid input returns 422. If the spelling engine is unavailable this route returns 503 and transliteration remains available.
+- `GET /changelog?lang=be` — public changes to transliteration and spelling rules. Also supports `ru` and `en`.
 - `POST /feedback` — submit a correction or a general note (optional server configuration below).
 - `GET /health` — health check.
 - `GET /` — basic service info.
@@ -112,9 +138,19 @@ curl http://localhost:8000/health
 # {"status":"ok"}
 ```
 
+```shell
+curl http://127.0.0.1:8000/orthography -H 'Content-Type: application/json' \
+  -d '{"text":"снег","to":"taraskievica","proper_names":false}'
+# {"result":"сьнег","changes":[{"start":0,"end":5,"from":"снег","to":"сьнег"}]}
+```
+
+Each change uses a half-open range `[start, end)` in Unicode code points of `result`. In JavaScript use `Array.from(result)` before slicing. Both conversion routes log the full input and output, including intermediate requests made while typing. The spelling event also records the direction, dictionary setting, engine version, character counts and number of changes.
+
+For a spelling error report, set `style` to the target spelling and include the boolean `proper_names` that was used for the example. Omit this field for transliteration reports.
+
 ### Maintaining the public history
 
-For changes affecting transliteration, prepend an entry to `service/changelog.json` alongside the technical changelog. Supply the date, version, title and explanation in all three languages, plus verified examples. Use `before: null` for a new style. The first example appears on the converter. Technical releases do not need a public entry.
+For changes affecting transliteration or spelling, prepend an entry to `service/changelog.json` alongside the technical changelog. Supply the date, version, title and explanation in all three languages, plus verified examples. Use `before: null` for a new style. The first example appears on the converter. Technical releases do not need a public entry.
 
 ### Optional feedback delivery
 
@@ -180,10 +216,10 @@ being added.
 ## Testing
 
 ```
-pip install -e ".[dev,service]"
+pip install -e ".[dev,service,orthography]"
 pytest
 ```
 
 ## License
 
-The MIT License (MIT). Please see [License File](LICENSE) for more information.
+bel-lat code is [MIT](LICENSE). The bundled [Pravapis code](src/bel_lat/_pravapis/LICENSE) is MIT © Vladislav Hushcha. Its [data licence index](src/bel_lat/_pravapis/data/LICENSE) identifies the three GrammarDB tables distributed under CC BY-SA 4.0. See [attribution and sources](docs/orthography.md).

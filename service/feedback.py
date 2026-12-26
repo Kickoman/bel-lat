@@ -13,7 +13,7 @@ import time
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Body, FastAPI, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field, UUID4, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, UUID4, field_validator, model_validator
 
 import bel_lat
 from service.history import Language
@@ -51,11 +51,21 @@ class Submission(BaseModel):
 
 class Report(Submission):
     type: Literal["error"]
-    style: Style
+    style: Style | bel_lat.Orthography
+    proper_names: StrictBool | None = None
     source: str = Field(max_length=500)
     result: str = Field(max_length=500)
     expected: str = Field(max_length=500)
     comment: str = Field(default="", max_length=1500)
+
+    @model_validator(mode="after")
+    def check_options(self):
+        if isinstance(self.style, Style):
+            if "proper_names" in self.model_fields_set:
+                raise ValueError("proper_names is only for orthography reports")
+        elif self.proper_names is None:
+            raise ValueError("Specify proper_names for orthography reports")
+        return self
 
 
 class Note(Submission):
@@ -68,7 +78,12 @@ def render(item: Report | Note, now: int) -> str:
     lines = [f"{title} #{item.submission_id.hex[:8].upper()}", "",
              f"Версія: {bel_lat.__version__}", f"Мова інтэрфейсу: {item.language}"]
     if isinstance(item, Report):
-        lines.extend([f"Стыль: {item.style.value}", "", "Увод:", item.source,
+        if isinstance(item.style, Style):
+            lines.append(f"Стыль: {item.style.value}")
+        else:
+            lines.extend([f"Правапіс: {item.style}",
+                          "Слоўнік імёнаў і назваў: " + ("так" if item.proper_names else "не")])
+        lines.extend(["", "Увод:", item.source,
                       "", "Атрымана:", item.result, "", "Як мае быць:", item.expected])
         if item.comment:
             lines.extend(["", "Каментарый:", item.comment])

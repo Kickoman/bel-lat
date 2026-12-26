@@ -1,0 +1,12 @@
+rules/palatalization.yaml
+rules/loanwords.yaml
+rules/morphology.yaml
+lexicon/loanwords.tsv
+lexicon/proper_nouns.tsv
+lexicon/exceptions.tsv
+lexicon/stems/stems.tsv
+lexicon/case/ambiguous.tsv
+morphology/function_words.tsv
+morphology/ment_lemmas.marisa
+stress/first_stressed.marisa
+stress/proper_first_stressed.marisa

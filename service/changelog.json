@@ -1,5 +1,25 @@
 [
   {
+    "version": "3.2.0",
+    "date": "2026-12-27",
+    "be": {
+      "title": "дадалі канвертар правапісу",
+      "description": "можна пераўтварыць тэкст з афіцыйнага правапісу ў класічны і наадварот. змененыя словы падсвечваюцца, а слоўнік імёнаў і назваў можна ўключыць асобна."
+    },
+    "ru": {
+      "title": "добавили конвертер правописания",
+      "description": "можно преобразовать текст из официального правописания в классическое и обратно. изменённые слова подсвечиваются, а словарь имён и названий можно включить отдельно."
+    },
+    "en": {
+      "title": "added a spelling converter",
+      "description": "convert between official and classical Belarusian spelling in either direction. changed words are highlighted. you can also turn on the dictionary of names and places."
+    },
+    "examples": [
+      {"source": "снег", "before": null, "after": "сьнег", "style": "taraskievica"},
+      {"source": "плян сыстэмы", "before": null, "after": "план сістэмы", "style": "narkamauka"}
+    ]
+  },
+  {
     "version": "3.0.3",
     "date": "2026-12-26",
     "be": {

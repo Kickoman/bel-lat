@@ -1,5 +1,17 @@
 # Changelog
 
+## v3.2.0 - 2026-12-27
+
+### Added
+
+- Convert Belarusian Cyrillic spelling in both directions with `convert_orthography` and `POST /orthography`. The optional Python 3.12+ extra uses a pinned Pravapis engine and bundled dictionaries. The Docker service includes it.
+- Return changed words with Unicode offsets in the output. Protect URLs, email addresses and backtick code spans. Enable the dictionary of proper names explicitly.
+- Include both directions in the public history and record spelling settings in error reports. The three transliteration styles are unchanged.
+
+### Fixed
+
+- Preserve the lexical soft sign in `пісьменьніцы → пісьменніцы` with a tested local dictionary.
+
 ## v3.1.0 - 2026-12-26
 
 ### Added

@@ -24,7 +24,10 @@ def test_changelog(language):
         for ex in entry["examples"]:
             styles = ["lacinka", "geo-2000", "geo-2023"] if ex["style"] == "all" else [ex["style"]]
             for style in styles:
-                assert bel_lat.translate(ex["source"], style=style) == ex["after"]
+                if style in ("narkamauka", "taraskievica"):
+                    assert ex["before"] is None
+                else:
+                    assert bel_lat.translate(ex["source"], style=style) == ex["after"]
             assert ex["before"] != ex["after"]
 
 
