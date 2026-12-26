@@ -1,5 +1,7 @@
 _APOSTROPHES = ("’", "‘", "'", "ʼ")
 _SEPARATORS = ("ь", *_APOSTROPHES)
+_VOWELS = ("а", "е", "ё", "і", "о", "у", "ы", "э", "ю", "я")
+_J_PREDECESSORS = {*_VOWELS, "ў", *_SEPARATORS}
 
 _BASE_REPLACEMENTS = (
     ("а", ["a"]),
@@ -125,7 +127,7 @@ def _process_special_case(char, next_char, prev_char, style, replacement):
             else:
                 index = 1
     elif lower in ("е", "ё", "ю", "я"):
-        if prev_lower in ("а", "і", "о", "у", "ы", "ў", "э", *_SEPARATORS) or not prev_char.isalpha():
+        if prev_lower in _J_PREDECESSORS or not prev_char.isalpha():
             index = 1
         elif prev_lower == "л" and style == "lacinka":
             index = 2
